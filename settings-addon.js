@@ -57,7 +57,7 @@
   .acct-who{flex:1;min-width:0}
   .acct-who b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
   .acct-who span{display:block;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .acct-gear{position:relative;isolation:isolate;width:32px;height:32px;flex:none;border-radius:99px;display:grid;place-items:center;color:var(--ink-3);background:none;border:0;cursor:pointer;transition:color .25s var(--gx-smooth),transform .55s var(--gx-spring)}
+  .acct-gear{position:relative;isolation:isolate;width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--ink-3);background:none;border:0;cursor:pointer;transition:color .25s var(--gx-smooth),transform .55s var(--gx-spring)}
   .acct-gear::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;background-color:var(--gx-hover);box-shadow:var(--glass-stack,none);-webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);transition:opacity .28s var(--gx-smooth)}
   .acct-gear:hover{color:var(--ink);transform:rotate(60deg)}
   .acct-gear:hover::before{opacity:1}
@@ -78,7 +78,7 @@
   #stxPanel::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background-color:var(--gx-panel);-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) url(#liquid-glass) saturate(185%);box-shadow:var(--glass-stack,none)}
   .stx-head{display:flex;align-items:center;gap:8px;padding:12px}
   .stx-head h3{flex:1;margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;text-align:left}
-  .stx-iconbtn{position:relative;isolation:isolate;width:32px;height:32px;flex:none;border-radius:99px;display:grid;place-items:center;color:var(--ink-2);background:none;border:0;cursor:pointer;transition:color .25s var(--gx-smooth),transform .4s var(--gx-spring)}
+  .stx-iconbtn{position:relative;isolation:isolate;width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--ink-2);background:none;border:0;cursor:pointer;transition:color .25s var(--gx-smooth),transform .4s var(--gx-spring)}
   .stx-iconbtn::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;background-color:var(--gx-hover);box-shadow:var(--glass-stack,none);-webkit-backdrop-filter:blur(6px) saturate(150%);backdrop-filter:blur(6px) saturate(150%);transition:opacity .26s var(--gx-smooth)}
   .stx-iconbtn:hover{color:var(--ink)}
   .stx-iconbtn:hover::before{opacity:1}
@@ -240,19 +240,25 @@
       + sec("Approvals") + grp(row("Approve orders over &euro;5,000","Owner signs off large orders",sw(true)) + row("Two step sign in","Extra code at login",sw(false)));
   }
   function rEmployees(){
-    const people = [["Eoin Brennan","Owner"],["Aoife McGrath","Manager"],["Cormac Doyle","Driver"],["Niamh Ryan","Office"]];
+    const G = (typeof GOLF !== "undefined") ? GOLF : null;
+    const people = (G && G.team) ? G.team.map(t => [t.name, t.role]) : [["Nadia Quinn","Admin"],["Conor Ahern","Sales"],["Saoirse Lynch","Sales"],["Diarmuid Kelleher","Sales"],["Roisin Burke","Ops"],["Fergal Nolan","Ops"]];
     const list = people.map(p => `<div class="stx-person"><span class="avatar">${ini(p[0])}</span><span class="who"><b>${p[0]}</b><span>${p[1]}</span></span><span class="stx-role">${p[1]}</span></div>`).join("");
-    return sec(people.length + " members") + `<div class="stx-group stx-people">${list}</div>` + `<button class="ghost" data-toast="Invite flow is ready to wire">${icon("userplus",15)}Invite member</button>`;
+    const roleRows = G ? G.roles.map(r => row(r.name, r.count + (r.count===1?" person":" people"), `<button class="ghost" data-toast="${r.name} role is ready to wire">Manage</button>`)).join("") : "";
+    return sec("Roles") + grp(roleRows)
+      + sec(people.length + " members") + `<div class="stx-group stx-people">${list}</div>` + `<button class="ghost" data-toast="Invite flow is ready to wire">${icon("userplus",15)}Invite member</button>`;
   }
   function rNotifications(){
     return sec("Email") + grp(row("Daily digest","A morning summary",sw(true)) + row("Weekly summary","Sent on Mondays",sw(false)))
       + sec("Push") + grp(row("Low stock warnings","",sw(true)) + row("Payment received","",sw(true)) + row("Delivery updates","",sw(false)));
   }
   function rIntegrations(){
-    const G = (typeof GOOGLE !== "undefined") ? GOOGLE : {};
-    const r = (app,name,sub,on) => `<div class="stx-row"><span class="stx-tile">${G[app]||icon("plug",18)}</span><div class="stx-row-main"><b>${name}</b><span>${sub}</span></div><button class="ghost" data-toast="${name} is ready to wire">${on?"Manage":"Connect"}</button></div>`;
-    return sec("Connected") + grp(r("gmail","Gmail","Connected",true) + r("calendar","Calendar","Connected",true) + r("drive","Drive","Connected",true))
-      + sec("Available") + grp(r(null,"Xero","Accounting",false));
+    const L = (typeof GOOGLE !== "undefined") ? GOOGLE : {};
+    const GD = (typeof GOLF !== "undefined") ? GOLF : null;
+    const r = (app,name,sub,on) => `<div class="stx-row"><span class="stx-tile">${L[app]||icon("plug",18)}</span><div class="stx-row-main"><b>${name}</b><span>${sub}</span></div><button class="ghost" data-toast="${name} is ready to wire">${on?"Manage":"Connect"}</button></div>`;
+    const conns = GD ? GD.connectors.map(c => r(c.app,c.name,c.sub,true)).join("") : r("gmail","Gmail","Connected",true);
+    const tmpl = GD ? GD.templates.map(t => `<div class="stx-row"><span class="stx-tile">${L.canva||icon("image",18)}</span><div class="stx-row-main"><b>${t.name}</b><span>${t.pages} pages · ${t.fields}</span></div></div>`).join("") : "";
+    return sec("Connected apps") + grp(conns)
+      + sec("Canva brand templates") + grp(tmpl);
   }
   function rBilling(){
     return sec("Plan") + grp(row("Team plan","Up to 10 seats, all modules",`<button class="ghost" data-toast="Plan management is ready to wire">Change plan</button>`))

@@ -780,7 +780,7 @@ function homeBody(){
   return `<div class="chatpage" data-mode="${mode}" id="chatpage">
     <div class="chatthread ${homeMsgs.length?"has-msgs":""}" id="homeThread">${homeMsgs.map(homeMsg).join("")}</div>
     <div class="greet" id="homeGreet">
-      <img class="greet-logo" src="acmr-logo.png" alt="${brand.company}" />
+      <img class="greet-logo" src="fairway-fundays-logo.png" alt="${brand.company}" />
       <h1>${greetWord()}, ${brand.owner}</h1>
     </div>
     <div class="composer-bar" id="composerBar">
@@ -839,7 +839,7 @@ function renderSidebar(){
     </button>`).join("");
   side.innerHTML = `
     <div class="brand">
-      <img class="brand-logo" src="acmr-logo.png" alt="${brand.company}" />
+      <img class="brand-logo" src="fairway-fundays-logo.png" alt="${brand.company}" />
       <span class="brand-sub">Command centre</span>
     </div>
     <nav class="nav">${items}</nav>
@@ -1201,6 +1201,9 @@ palAskInput.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefau
   renderMain();
 })();
 </script>
+<!-- golf demo: shared dataset + golf-specific module pages (layered on the template) -->
+<script src="golf-data.js"></script>
+<script src="golf-app.js"></script>
 <!-- account menu + settings modal (self-contained add-on) -->
 <script src="settings-addon.js"></script>
 </body>
