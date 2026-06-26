@@ -120,6 +120,30 @@ textarea{font-family:inherit}
 .s-ic{width:48px;flex:none;display:grid;place-items:center}
 .s-lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity var(--dur-fast) var(--ease)}
 .side:hover .s-lbl{opacity:1}
+/* nested nav: inline expand/collapse accordion sections */
+.nav-wrap{position:relative}
+.nav-wrap.has-active > .navitem .s-ic{color:var(--accent)}
+.nav-wrap.has-active > .navitem:not(.active) .ind{opacity:1;transform:translateY(-50%) scaleY(1)}
+/* count badge */
+.nav-badge{margin-left:auto;min-width:23px;height:23px;padding:0 7px;border-radius:99px;border:1px solid var(--hairline-2);
+  display:inline-grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;
+  opacity:0;transition:opacity var(--dur) var(--ease)}
+.side:hover .nav-badge{opacity:1}
+/* chevron: hidden collapsed, flips up when open */
+.nav-chev{margin-left:8px;display:inline-flex;color:var(--ink-3);padding-right:6px;opacity:0;
+  transition:opacity var(--dur) var(--ease), transform var(--dur) var(--ease)}
+.navitem[data-parent] .nav-chev{margin-left:auto}
+.side:hover .nav-chev{opacity:.6}
+.nav-chev.open{transform:rotate(180deg)}
+/* the collapsible children container (animates height via grid-rows) */
+.subnest{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur) var(--ease)}
+.subnest > .subnest-in{overflow:hidden;min-height:0}
+.side:hover .nav-wrap.is-open > .subnest{grid-template-rows:1fr}
+.subnest-guide{margin-left:25px;padding:3px 0 5px 15px;border-left:1.5px solid var(--hairline-2);display:flex;flex-direction:column;gap:3px}
+.subitem{height:40px;padding:0 12px}
+.subitem .s-lbl{padding-left:2px;opacity:0;transition:opacity var(--dur-fast) var(--ease)}
+.side:hover .subitem .s-lbl{opacity:1}
+@media (prefers-reduced-motion:reduce){ .subnest{transition:none} .nav-chev{transition:opacity var(--dur) var(--ease)} }
 
 /* brand mark (monochrome) */
 .brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-bottom:16px}
@@ -132,11 +156,11 @@ textarea{font-family:inherit}
 .side:hover .brand-sub{opacity:1;transition:opacity .22s var(--ease) .18s}
 
 /* nav */
-.nav{flex:1;overflow-y:auto;overflow-x:hidden;margin:4px 0 0;display:flex;flex-direction:column;gap:2px}
+.nav{flex:1;overflow-y:auto;overflow-x:hidden;margin:6px 0 0;display:flex;flex-direction:column;gap:5px}
 .navitem{
-  position:relative;display:flex;align-items:center;width:100%;height:42px;
+  position:relative;display:flex;align-items:center;width:100%;height:46px;
   border-radius:var(--radius-ctrl);color:var(--ink-2);
-  font-size:13.5px;font-weight:450;text-align:left;
+  font-size:14px;font-weight:450;text-align:left;
   transition:color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
 .navitem .s-ic{color:var(--ink-3);transition:color var(--dur) var(--ease)}
@@ -670,7 +694,13 @@ const NAV = [
   { id:"finance",    label:"Finance",    icon:"trending" },
   { id:"team",       label:"Team",       icon:"users"    },
 ];
-const navItem = id => NAV.find(i => i.id === id);
+const navItem = id => {
+  for(const i of NAV){
+    if(i.id === id) return i;
+    if(i.children){ const c = i.children.find(c=>c.id===id); if(c) return c; }
+  }
+  return null;
+};
 
 const SUBTITLES = {
   operations:"Day to day work, pipelines and status.",
@@ -781,7 +811,7 @@ function homeBody(){
     <div class="chatthread ${homeMsgs.length?"has-msgs":""}" id="homeThread">${homeMsgs.map(homeMsg).join("")}</div>
     <div class="greet" id="homeGreet">
       <img class="greet-logo" src="fairway-fundays-logo.png" alt="${brand.company}" />
-      <h1>${greetWord()}, ${brand.owner}</h1>
+      <h1>${greetWord()}, ${brand.owner.split(" ")[0]}</h1>
     </div>
     <div class="composer-bar" id="composerBar">
       <button type="button" class="new-chat-btn" id="newChatBtn" aria-label="New chat">${icon("pencil",15)} New chat</button>
@@ -830,13 +860,40 @@ function moduleScaffold(item){
 const side = document.getElementById("side");
 const main = document.getElementById("main");
 let currentPage = "overview";
+let navExpanded = new Set();   // sidebar sections currently expanded (accordion)
 let homeMsgs = [];     // ChatGPT-style home thread (in-memory; wire to real history)
 
 function renderSidebar(){
-  const items = NAV.map(it=>`
-    <button class="navitem ${it.id===currentPage?"active":""}" data-id="${it.id}">
+  const prevNav = side.querySelector(".nav");
+  const navScroll = prevNav ? prevNav.scrollTop : 0;   // preserve scroll across rebuild
+  const badge = n => n ? `<span class="nav-badge">${n}</span>` : "";
+  const parentRow = (it, open) => `
+    <button class="navitem" data-id="${it.id}" data-parent="1">
       <span class="ind"></span><span class="s-ic">${icon(it.icon,19)}</span><span class="s-lbl">${it.label}</span>
-    </button>`).join("");
+      <span class="nav-chev ${open?"open":""}">${icon("chevdown",16)}</span>
+    </button>`;
+  const childRow = (c, active) => `
+    <button class="navitem subitem ${active?"active":""}" data-id="${c.id}">
+      <span class="ind"></span><span class="s-lbl">${c.label}</span>${badge(c.count)}
+    </button>`;
+  const leafRow = (it, active) => `
+    <button class="navitem ${active?"active":""}" data-id="${it.id}">
+      <span class="ind"></span><span class="s-ic">${icon(it.icon,19)}</span><span class="s-lbl">${it.label}</span>${badge(it.count)}
+    </button>`;
+  // the section you're in is always open
+  NAV.forEach(p=>{ if(p.children && p.children.some(c=>c.id===currentPage)) navExpanded.add(p.id); });
+  const items = NAV.map(it=>{
+    if(it.children){
+      const open = navExpanded.has(it.id);
+      const childActive = it.children.some(c=>c.id===currentPage);
+      const kids = it.children.map(c=>childRow(c, c.id===currentPage)).join("");
+      return `<div class="nav-wrap ${childActive?"has-active":""} ${open?"is-open":""}">
+        ${parentRow(it, open)}
+        <div class="subnest"><div class="subnest-in"><div class="subnest-guide">${kids}</div></div></div>
+      </div>`;
+    }
+    return `<div class="nav-wrap">${leafRow(it, it.id===currentPage)}</div>`;
+  }).join("");
   side.innerHTML = `
     <div class="brand">
       <img class="brand-logo" src="fairway-fundays-logo.png" alt="${brand.company}" />
@@ -853,7 +910,20 @@ function renderSidebar(){
         <span class="chev">${icon("chevron",16)}</span>
       </button>
     </div>`;
-  side.querySelectorAll(".nav .navitem").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.id)));
+  const newNav = side.querySelector(".nav");
+  if(newNav) newNav.scrollTop = navScroll;   // restore scroll position
+  side.querySelectorAll(".nav .navitem").forEach(b=>b.addEventListener("click",()=>{
+    const it = navItem(b.dataset.id);
+    if(it && it.children){
+      // toggle the class on the live element so the height + chevron animate (no re-render)
+      const wrap = b.closest(".nav-wrap");
+      const open = wrap.classList.toggle("is-open");
+      if(open) navExpanded.add(it.id); else navExpanded.delete(it.id);
+      b.querySelector(".nav-chev")?.classList.toggle("open", open);
+    } else {
+      setPage(b.dataset.id);
+    }
+  }));
   side.querySelector("#themeBtn").addEventListener("click",toggleTheme);
   side.querySelector("#profileBtn").addEventListener("click",()=>showToast("Profile and settings are ready to wire"));
 }
@@ -896,8 +966,9 @@ function renderMain(){
     wireHome();
   } else {
     const it = navItem(currentPage);
+    const eyebrow = (window.__navSection && window.__navSection(currentPage)) || "Module";
     const body = PAGES[currentPage] ? PAGES[currentPage]() : moduleScaffold(it);
-    main.innerHTML = `<div class="page">${PageHeader({ eyebrow:"Module", title:it.label, sub:SUBTITLES[it.id] || "This section is wired in and ready to build." })}${body}</div>`;
+    main.innerHTML = `<div class="page">${PageHeader({ eyebrow, title:it.label, sub:SUBTITLES[it.id] || "This section is wired in and ready to build." })}${body}</div>`;
   }
   main.querySelectorAll(".rise").forEach((el,i)=>{ if(!el.style.getPropertyValue("--d")) el.style.setProperty("--d", i); });
   main.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.go) setPage(b.dataset.go); }));
@@ -1043,8 +1114,9 @@ window.addEventListener("resize", ()=>{ try{ layoutNotes(); }catch(e){} });
 function setPage(id){
   if(!navItem(id)) return;
   if(id === "overview") homeMsgs = [];
+  if(id !== currentPage && window.__autoReset) window.__autoReset();
   currentPage = id;
-  side.querySelectorAll(".navitem").forEach(b=>b.classList.toggle("active", b.dataset.id===id));
+  renderSidebar();
   closePalette();
   renderMain();
 }
@@ -1115,7 +1187,7 @@ function buildPalette(q){
     html += `<div class="pal-group">Shortcuts</div>`;
     html += sc.map(s=>{ palItems.push({type:"shortcut",run:s.run}); return `<button class="pal-item" data-i="${palItems.length-1}"><span class="p-ic">${icon("plus",18)}</span><div class="p-main"><b>${s.label}</b></div>${s.hint?`<kbd>${s.hint}</kbd>`:""}</button>`; }).join("");
   }
-  const pages = NAV.filter(it=>!query||match(it.label));
+  const pages = NAV.flatMap(it=>it.children?it.children:[it]).filter(it=>!query||match(it.label));
   if(pages.length){
     html += `<div class="pal-group">Pages</div>`;
     html += pages.map(it=>{ palItems.push({type:"page",target:it.id}); return `<button class="pal-item" data-i="${palItems.length-1}"><span class="p-ic">${icon(it.icon,18)}</span><div class="p-main"><b>${it.label}</b><span>${SUBTITLES[it.id]||"Open section"}</span></div><span class="chev">${icon("chevron",16)}</span></button>`; }).join("");
@@ -1203,6 +1275,7 @@ palAskInput.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefau
 </script>
 <!-- golf demo: shared dataset + golf-specific module pages (layered on the template) -->
 <script src="golf-data.js"></script>
+<script src="golf-engine.js"></script>
 <script src="golf-app.js"></script>
 <!-- account menu + settings modal (self-contained add-on) -->
 <script src="settings-addon.js"></script>

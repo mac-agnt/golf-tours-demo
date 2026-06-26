@@ -58,26 +58,56 @@
 
   NAV.length = 0;
   NAV.push(
-    { id:"overview",    label:"Home",        icon:"home"     },
-    { id:"calendar",    label:"Calendar",    icon:"cal"      },
-    { id:"operations",  label:"Operations",  icon:"layers"   },
-    { id:"clients",     label:"Clients",     icon:"users"    },
-    { id:"suppliers",   label:"Suppliers",   icon:"building" },
-    { id:"finance",     label:"Finance",     icon:"euro"     },
-    { id:"insights",    label:"Insights",    icon:"trending" },
-    { id:"automations", label:"Automations", icon:"bolt"     },
-    { id:"settings",    label:"Settings",    icon:"gear"     },
+    { id:"overview",   label:"Home",       icon:"home" },
+    { id:"calendar",   label:"Calendar",   icon:"cal", children:[
+      { id:"cal-month", label:"Month", icon:"cal" },
+      { id:"cal-week",  label:"Week",  icon:"clock" },
+      { id:"cal-list",  label:"List",  icon:"table" },
+    ]},
+    { id:"operations", label:"Operations", icon:"layers", children:[
+      { id:"ops-board",     label:"Tour board", icon:"layers" },
+      { id:"ops-proposals", label:"Proposals",  icon:"doc" },
+      { id:"ops-logistics", label:"Logistics",  icon:"bus" },
+    ]},
+    { id:"clients",    label:"Clients",    icon:"users", children:[
+      { id:"clients-board", label:"Board", icon:"layers" },
+      { id:"clients-table", label:"Table", icon:"table" },
+    ]},
+    { id:"suppliers",  label:"Suppliers",  icon:"building", children:[
+      { id:"sup-courses",     label:"Courses",     icon:"flag" },
+      { id:"sup-hotels",      label:"Hotels",      icon:"bed" },
+      { id:"sup-transport",   label:"Transport",   icon:"bus" },
+      { id:"sup-caddies",     label:"Caddies",     icon:"users" },
+      { id:"sup-restaurants", label:"Restaurants", icon:"chefhat" },
+    ]},
+    { id:"finance",    label:"Finance",    icon:"euro" },
+    { id:"insights",   label:"Insights",   icon:"trending" },
+    { id:"automations",label:"Automations",icon:"bolt" },
+    { id:"settings",   label:"Settings",   icon:"gear" },
   );
   Object.assign(SUBTITLES, {
-    calendar:"Tours and tee times across the season.",
-    operations:"Tour board, proposals and logistics.",
-    clients:"Enquiries, pipeline and client records.",
-    suppliers:"Courses, hotels, transport, caddies and restaurants.",
+    "cal-month":"The season at a glance.",
+    "cal-week":"This week's tees and transfers.",
+    "cal-list":"Every tour, sorted by date.",
+    "ops-board":"Live tours and where each one stands.",
+    "ops-proposals":"Draft, send and track proposals.",
+    "ops-logistics":"Tee times, transport and caddies.",
+    "clients-board":"Pipeline from enquiry to travelling.",
+    "clients-table":"Every client in one table.",
+    "sup-courses":"Green fees, availability and rate holds.",
+    "sup-hotels":"Tiers, nightly rates and availability.",
+    "sup-transport":"Operators, fleets and day rates.",
+    "sup-caddies":"Caddie pools and rates by region.",
+    "sup-restaurants":"Dinners, covers and rates.",
     finance:"Money in, money out and supplier payouts.",
     insights:"How the business is performing this season.",
     automations:"Triggered email and task sequences.",
     settings:"Company, team, connectors and templates.",
   });
+  /* map each child page to its parent (for the page-header eyebrow + default route) */
+  const NAV_SECTION={};
+  NAV.forEach(p=>{ if(p.children) p.children.forEach(ch=>{ NAV_SECTION[ch.id]=p.label; }); });
+  window.__navSection=id=>NAV_SECTION[id]||null;
 
   CHATS.length = 0;
   CHATS.push(
@@ -514,6 +544,127 @@
   .aud-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
   .aud-r .aud-when{font-size:11px;color:var(--ink-3);white-space:nowrap}
 
+  /* ===================== AUTOMATIONS v2 ===================== */
+  /* status-coloured avatar atom (shared by gallery + flow + panel) */
+  .fava{width:25px;height:25px;flex:none;border-radius:99px;display:grid;place-items:center;font-size:9.5px;font-weight:600;color:#fff;border:2px solid var(--surface)}
+  .fava.g{background:var(--g-green)} .fava.b{background:#3F6F8F} .fava.a{background:var(--g-amber)} .fava.r{background:var(--g-red)} .fava.x{background:var(--ink-3)}
+  .fava.more{background:var(--surface-2);color:var(--ink-3)}
+  .avstack{display:flex} .avstack .fava+.fava{margin-left:-8px}
+
+  /* gallery */
+  .auto-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .acard{position:relative;background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;transition:box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+  .acard:hover{box-shadow:var(--shadow-lift);border-color:var(--hairline-2)}
+  @media (prefers-reduced-motion:no-preference){ .acard{transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)} .acard:hover{transform:translateY(-2px)} }
+  .acard.off{opacity:.74}
+  .acard-h{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .acard-h .ai-ic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:var(--accent-soft)}
+  .acard.off .ai-ic{filter:grayscale(1);color:var(--ink-3);background:var(--surface-2)}
+  .acard-h .am{flex:1;min-width:0}
+  .acard-h .am b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+  .acard-h .am span{font-size:11.5px;color:var(--ink-3)}
+  .aflag{position:absolute;top:15px;right:60px;width:7px;height:7px;border-radius:99px;background:var(--g-red)}
+  .miniflow{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+  .miniflow .mf{flex:1;height:30px;border-radius:8px;background:var(--surface-2);border:1px solid var(--hairline);display:grid;place-items:center;color:var(--accent)}
+  .miniflow .mf.dim{color:var(--ink-3)}
+  .acard.off .miniflow .mf{filter:grayscale(1);color:var(--ink-3)}
+  .miniflow .mfa{color:var(--ink-3);display:inline-flex;flex:none}
+  .acard-sum{display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--ink-2);flex-wrap:wrap;margin-bottom:13px;min-height:14px}
+  .acard-sum i{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+  .acard-sum i::before{content:"";width:7px;height:7px;border-radius:99px;background:var(--g-grey);opacity:.5}
+  .acard-sum i.g::before{background:var(--g-green);opacity:1}
+  .acard-sum i.b::before{background:#3F6F8F;opacity:1}
+  .acard-sum i.a::before{background:var(--g-amber);opacity:1}
+  .acard-sum i.r::before{background:var(--g-red);opacity:1}
+  .acard-f{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .acard-spark{display:flex;align-items:center;gap:9px}
+  .acard-spark svg{width:54px;height:20px;display:block}
+  .acard-runs{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+
+  /* detail page */
+  @media (prefers-reduced-motion:no-preference){ .auto-detail{animation:autoIn .4s var(--ease) both} @keyframes autoIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}} }
+  .auto-back{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+  .crumb-back{display:inline-flex;align-items:center;gap:5px;padding:7px 12px 7px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--hairline);font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;transition:background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+  .crumb-back:hover{background:var(--surface-2);border-color:var(--hairline-2);color:var(--ink)}
+  @media (prefers-reduced-motion:no-preference){ .crumb-back:active{transform:scale(.97)} }
+  .crumb-trail{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3)}
+  .crumb-trail b{color:var(--ink);font-weight:600}
+  .auto-spacer{flex:1}
+
+  /* flow canvas */
+  .flow{display:flex;align-items:flex-start;gap:0;margin:16px 0 2px}
+  .fnode{flex:1 1 0;min-width:0;background:transparent;border:0;text-align:center;cursor:pointer;padding:0;font:inherit;color:inherit}
+  .fnode-card{background:var(--surface-2);border:1px solid var(--hairline);border-radius:13px;padding:13px 10px;transition:border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+  .fnode:hover .fnode-card{border-color:var(--hairline-2)}
+  .fnode.sel .fnode-card{background:var(--surface);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .fnode .sq{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:inline-grid;place-items:center;margin-bottom:8px;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+  .fnode.sel .sq{background:var(--accent);color:#fff}
+  .fnm{display:block}
+  .fnode b{display:block;font-size:12.5px;font-weight:600}
+  .fnode .fsub{font-size:10.5px;color:var(--ink-3);margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fnode-av{margin-top:10px;min-height:48px}
+  .fnode-av .row{display:flex;justify-content:center}
+  .fnode-av .lab{font-size:9.5px;color:var(--ink-3);margin-top:5px}
+  .fconn{flex:0 0 36px;align-self:flex-start;margin-top:36px;position:relative;height:2px}
+  .fconn .ln{position:absolute;inset:0;background:var(--hairline-2);border-radius:2px}
+  .fconn .clab{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--ink-3);background:var(--surface);padding:1px 6px;border:1px solid var(--hairline);border-radius:99px;white-space:nowrap}
+  .fconn .dot{position:absolute;top:-2.5px;left:0;width:7px;height:7px;border-radius:99px;background:var(--accent);opacity:0}
+  @media (prefers-reduced-motion:no-preference){ .flow.on .fconn .dot{animation:flowdot 2.4s var(--ease) infinite} @keyframes flowdot{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}} }
+  .flow.off .fnode-card{opacity:.72}
+  .flow.off .fnode .sq{filter:grayscale(1);background:var(--hairline);color:var(--ink-3)}
+
+  /* step panel */
+  .steppanel{background:var(--surface-2);border:1px solid var(--hairline);border-radius:15px;padding:16px;margin-top:16px}
+  .steppanel-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .steppanel-h .sq{width:32px;height:32px;flex:none;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+  .steppanel-h b{font-size:13.5px;font-weight:600;display:block}
+  .steppanel-h .sd{font-size:11.5px;color:var(--ink-3);display:block;margin-top:1px}
+  .artifact{background:var(--surface);border:1px solid var(--hairline-2);border-radius:13px;padding:14px;margin-bottom:14px}
+  .artifact-h{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .artifact-h .sq{width:27px;height:27px;flex:none;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+  .artifact-h .am{flex:1;min-width:0}
+  .artifact-h .am b{font-size:12.5px;font-weight:600;display:block}
+  .artifact-h .am span{font-size:10.5px;color:var(--ink-3)}
+  .artifact-tag{font-size:10px;font-weight:600;color:var(--g-amber);background:color-mix(in srgb,var(--g-amber) 13%,transparent);padding:3px 9px;border-radius:99px;white-space:nowrap;flex:none}
+  .artifact-body{font-size:12.5px;color:var(--ink-2);line-height:1.55;border-top:1px solid var(--hairline);padding-top:10px}
+  .artifact-act{display:flex;gap:8px;margin-top:13px}
+  .artifact-act button{font-size:12px;font-weight:600;padding:8px 15px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .artifact-act .ap{color:#fff;background:var(--accent);border:0;transition:opacity var(--dur) var(--ease)}
+  .artifact-act .ap:hover{opacity:.9}
+  .artifact-act .ae{color:var(--ink-2);background:var(--surface-2);border:1px solid var(--hairline-2);font-weight:500}
+  @media (prefers-reduced-motion:no-preference){ .artifact-act .ap:active{transform:scale(.97)} }
+  .step-empty{font-size:12.5px;color:var(--ink-3);padding:4px 2px}
+  .step-clients{display:flex;flex-direction:column;gap:7px}
+  .scli{display:flex;align-items:center;gap:11px;padding:9px 11px;background:var(--surface);border:1px solid var(--hairline);border-radius:11px;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:background-color var(--dur) var(--ease)}
+  .scli:hover{background:var(--surface-2)}
+  .scli .fava{width:30px;height:30px;font-size:11px;border:0}
+  .scli .scm{flex:1;min-width:0}
+  .scli .scm b{font-size:12.5px;font-weight:600;display:block}
+  .scli .scm span{font-size:10.5px;color:var(--ink-3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scli .scr{display:flex;align-items:center;gap:9px;flex:none}
+  .scli .scw{font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+  .idle-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:13px;border-top:1px dashed var(--hairline-2)}
+  .idle-strip .il{font-size:11px;color:var(--ink-3);font-weight:500}
+  .idle-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2);background:var(--surface);border:1px solid var(--hairline);border-radius:99px;padding:4px 10px}
+
+  @media (max-width:680px){
+    .auto-grid{grid-template-columns:1fr}
+    .flow{flex-direction:column;gap:0}
+    .fnode{width:100%}
+    .fnode-card{display:flex;align-items:center;gap:12px;text-align:left}
+    .fnode .sq{margin-bottom:0}
+    .fnm{flex:1;min-width:0}
+    .fnode .fsub{-webkit-line-clamp:1}
+    .fnode-av{margin:8px 0 0 42px;min-height:0}
+    .fnode-av .row{justify-content:flex-start}
+    .fconn{flex:none;width:2px;height:20px;margin:0 0 0 24px;align-self:flex-start}
+    .fconn .clab{display:none}
+    .scli .scm span{white-space:normal}
+    .artifact-h{flex-wrap:wrap;align-items:flex-start}
+    .artifact-h .am{flex:1 1 auto;min-width:0}
+    .artifact-tag{flex-basis:100%;margin-top:6px}
+  }
+
   /* ---- notifications panel (topbar) ---- */
   .notif-btn{position:relative}
   .notif-dot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:99px;background:var(--g-red);border:1.5px solid var(--surface)}
@@ -742,13 +893,7 @@
   document.head.appendChild(css2);
 
   /* ============================================================ OPERATIONS == */
-  let opsTab = "board";     // board | proposals | logistics
   let propOpen = null;      // proposal id when the studio is open
-
-  function opsSubnav(){
-    const tabs=[["board","Tour Board"],["proposals","Proposals"],["logistics","Logistics"]];
-    return `<div class="subnav">${tabs.map(t=>`<button data-ops="${t[0]}" class="${opsTab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>`;
-  }
 
   function opsBoard(){
     const list=visibleClients().filter(c=>c.stage!=="pipeline");
@@ -821,7 +966,7 @@
     while(pages.length<p.pages) pages.push({t:"img",img:`https://picsum.photos/seed/irish-links-extra-${pages.length}/480/640`,b:"Gallery",s:"Course imagery"});
     const strip=pages.slice(0,p.pages).map((pg,i)=>{
       if(pg.t==="text") return `<div class="pg text" style="--i:${i}"><span class="pgno">${i+1}</span><span class="pt-k">${pg.k}</span><span class="pt-h">${pg.h}</span>${pg.sub?`<span class="muted" style="font-size:10px;margin-top:6px">${pg.sub}</span>`:""}</div>`;
-      return `<div class="pg" style="--i:${i}"><span class="pgno">${i+1}</span><img src="${pg.img}" alt="${pg.b}" loading="lazy"/><div class="pg-ov"><b>${pg.b}</b><span>${pg.s}</span></div></div>`;
+      return `<div class="pg text" style="--i:${i};justify-content:flex-end"><span class="pgno">${i+1}</span><span class="pt-k">${pg.s}</span><span class="pt-h">[${pg.b}]</span></div>`;
     }).join("");
 
     return `<div class="stack">
@@ -926,22 +1071,12 @@
     return `<span class="pill amber">${icon("alert",12)} ${out} awaiting flights or rooming</span>`;
   }
 
-  PAGES["operations"]=function(){
-    let body;
-    if(opsTab==="board") body=opsBoard();
-    else if(opsTab==="proposals") body=opsProposals();
-    else body=opsLogistics();
-    const hideSub = opsTab==="proposals" && propOpen;
-    const scope = (opsTab==="board"||opsTab==="proposals"||opsTab==="logistics") ? `<div class="spacer"></div>${scopeToggle()}` : "";
-    return `${hideSub?"":`<div class="toolbar">${opsSubnav()}${scope}</div>`}${body}`;
-  };
+  PAGES["ops-board"]=function(){ return opsBoard(); };
+  PAGES["ops-proposals"]=function(){ return opsProposals(); };
+  PAGES["ops-logistics"]=function(){ return opsLogistics(); };
 
   /* ============================================================== SUPPLIERS == */
   let supTab = "courses";
-  function supSubnav(){
-    const tabs=[["courses","Courses"],["hotels","Hotels"],["transport","Transport"],["caddies","Caddies"],["restaurants","Restaurants"]];
-    return `<div class="subnav">${tabs.map(t=>`<button data-sup="${t[0]}" class="${supTab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>`;
-  }
   function supRow(cells, id){
     return `<tr class="clickable" data-supplier="${id}">${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
   }
@@ -981,13 +1116,17 @@
     ], r.id)).join("");
     return supTable(["Restaurant","Type","Base","Covers","Rate","Availability"], rows, "Add restaurant");
   }
-  PAGES["suppliers"]=function(){
+  function suppliersPage(tab){
+    supTab=tab;
     return `<div class="stack">
-      <div class="scaffold-note rise"><span class="badge">${icon("building",18)}</span><span>Suppliers feed proposals and pricing. Green fees, nightly rates and availability here flow straight into the proposal studio and the per-tour checklists.</span></div>
-      <div class="toolbar">${supSubnav()}</div>
       ${supplierBody()}
     </div>`;
-  };
+  }
+  PAGES["sup-courses"]=()=>suppliersPage("courses");
+  PAGES["sup-hotels"]=()=>suppliersPage("hotels");
+  PAGES["sup-transport"]=()=>suppliersPage("transport");
+  PAGES["sup-caddies"]=()=>suppliersPage("caddies");
+  PAGES["sup-restaurants"]=()=>suppliersPage("restaurants");
 
   /* ============================================================== INSIGHTS == */
   let insSeason="2026", insRegion="All";
@@ -1154,7 +1293,7 @@
     const narration=`${scope} for ${insSeason}, conversion is running at ${cur.conversion}% (${cDiff>=0?"up":"down"} ${Math.abs(cDiff)} ${Math.abs(cDiff)===1?"point":"points"} on ${prevS}). ${top.name} is the most-booked course with ${top.n} tours, and proposal-to-deposit sits at ${cur.p2d}%.`;
     return `<div class="stack">
       <div class="toolbar">
-        <div class="subnav">${["2025","2026","2027"].map(s=>`<button data-ins-season="${s}" class="${insSeason===s?"on":""}">${s}</button>`).join("")}</div>
+        <div class="subnav">${["2025","2026"].map(s=>`<button data-ins-season="${s}" class="${insSeason===s?"on":""}">${s}</button>`).join("")}</div>
         <div class="subnav">${["All","South West","North West","East"].map(r=>`<button data-ins-region="${r}" class="${insRegion===r?"on":""}">${r}</button>`).join("")}</div>
         <div class="spacer"></div>
         ${GhostButton("Export",{icon:"download"})}
@@ -1192,11 +1331,8 @@
 
   /* =============================================================== CLIENTS == */
   let clientsView="board";
-  PAGES["clients"]=function(){
-    const toolbar=`<div class="toolbar"><div class="subnav">
-      <button data-cv="board" class="${clientsView==="board"?"on":""}">${icon("layers",15)} Board</button>
-      <button data-cv="table" class="${clientsView==="table"?"on":""}">${icon("table",15)} Table</button>
-    </div><div class="spacer"></div>${scopeToggle()}${GhostButton("New enquiry",{icon:"plus"})}</div>`;
+  function clientsBody(){
+    const toolbar=`<div class="toolbar"><div class="spacer"></div>${scopeToggle()}<button class="ghost" data-newenq="1">${icon("plus",15)}New enquiry</button></div>`;
     const data=visibleClients();
     if(clientsView==="table"){
       const rows=data.map(c=>`<tr class="clickable" data-client="${c.id}">
@@ -1257,7 +1393,9 @@
       <div class="kstat"><div class="kk">Needs attention</div><div class="kv" style="${flags?"color:var(--g-red)":""}">${flags}</div><div class="ks">${flags?"Supplier balance flagged":"All suppliers clear"}</div></div>
     </div>`;
     return `<div class="stack">${toolbar}<div class="muted" style="font-size:12.5px;margin:-8px 0 0">Drag a card between columns to move a client through the pipeline.</div>${stats}<div class="kanban rise">${kanban}</div></div>`;
-  };
+  }
+  PAGES["clients-board"]=function(){ clientsView="board"; return clientsBody(); };
+  PAGES["clients-table"]=function(){ clientsView="table"; return clientsBody(); };
 
   /* =============================================================== FINANCE == */
   let financeFlash=false;
@@ -1301,8 +1439,7 @@
         </div>
       </section>
       <section class="card lift rise"><div class="card-h"><h3>Per tour</h3><span class="muted" style="font-size:12px">Rows open the tour</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tour</th><th>Collected</th><th>Outstanding</th><th>Payouts due</th><th>Margin</th></tr></thead><tbody>${tourRows}</tbody></table></div></section>
-      <section class="card lift rise"><div class="card-h"><div><h3>Supplier payout queue</h3></div></div>
-        <div class="scaffold-note" style="margin-bottom:14px"><span class="badge">${GOOGLE.quickbooks}</span><span>Mark-paid posts a remittance to QuickBooks. This view is read-only against your ledger.</span></div>
+      <section class="card lift rise"><div class="card-h"><div><h3>Supplier payout queue</h3></div><span class="muted" style="font-size:12px">Mark-paid posts to QuickBooks</span></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Supplier</th><th>Tour</th><th>Amount</th><th>Due</th><th></th></tr></thead><tbody>${payouts}</tbody></table></div></section>
       <section class="card lift rise"><div class="card-h"><h3>Invoices</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ref</th><th>Party</th><th>Type</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead><tbody>${invoices}</tbody></table></div></section>
       <section class="card lift rise"><div class="card-h"><h3>Staged payment schedule</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tour</th><th>Milestone</th><th>Due</th><th>Amount</th><th>Status</th></tr></thead><tbody>${sched}</tbody></table></div></section>
@@ -1351,14 +1488,9 @@
     calMilestones.filter(x=>x.m===m).forEach(x=>ensure(x.d).miles.push(x));
     return days;
   }
-  PAGES["calendar"]=function(){
-    const views=[["month","Month"],["week","Week"],["list","List"]];
-    const toolbar=`<div class="toolbar">
-      <div class="subnav">${views.map(v=>`<button data-cal-view="${v[0]}" class="${calView===v[0]?"on":""}">${v[1]}</button>`).join("")}</div>
-      ${scopeToggle()}
-      <div class="spacer"></div>
-      <div class="cal-legend">${calVis().map(b=>`<span><i style="background:${tourColours[b.tour]}"></i>${G.client(b.tour).name.split(" ").slice(0,2).join(" ")}</span>`).filter((v,i,a)=>a.indexOf(v)===i).join("")}</div>
-    </div>`;
+  function calendarBody(){
+    const legend=calVis().map(b=>`<span><i style="background:${tourColours[b.tour]}"></i>${G.client(b.tour).name.split(" ").slice(0,2).join(" ")}</span>`).filter((v,i,a)=>a.indexOf(v)===i).join("");
+    const toolbar=legend?`<div class="toolbar"><div class="spacer"></div><div class="cal-legend">${legend}</div></div>`:"";
 
     if(calView==="list"){
       const vis=calVis().slice().sort((a,b)=>a.m-b.m||a.d1-b.d1);
@@ -1429,116 +1561,199 @@
         <div class="cal-grid">${cells}</div>
       </section>
     </div>`;
-  };
+  }
+  PAGES["cal-month"]=function(){ calView="month"; return calendarBody(); };
+  PAGES["cal-week"]=function(){ calView="week"; return calendarBody(); };
+  PAGES["cal-list"]=function(){ calView="list"; return calendarBody(); };
 
   /* ============================================================ AUTOMATIONS == */
-  /* per-automation client interaction — derived from each client's stage + payments
-     so the list reflects the real book of business. tone: g/b/a/r/x map to a pill. */
-  function autoAudience(id){
-    const A=(cid,status,tone,when,detail)=>{ const c=G.client(cid); return c?{c,status,tone,when,detail}:null; };
-    const map={
-      a1:[ // post-booking itinerary
-        A("anderson","Sent","g","3d ago","Itinerary email delivered, opened twice"),
-        A("chasing","Sent","g","Jan","Full itinerary live in the client portal"),
-        A("thompson","Sent","g","3w ago","Itinerary v1 sent, awaiting flight details"),
-        A("murphy","Holding","a","—","Starts once the deposit lands"),
-        A("walsh","Holding","a","—","No deposit due yet"),
-      ],
-      a2:[ // deposit chase
-        A("murphy","Scheduled","b","Sends tomorrow","Day 7 reminder drafted for Daniel Murphy"),
-        A("walsh","Scheduled","b","Queued 3h ago","Chase waits until the quote is accepted"),
-        A("anderson","Settled","x","—","Deposit already paid"),
-        A("thompson","Settled","x","—","Deposit paid"),
-        A("chasing","Settled","x","—","Paid in full"),
-      ],
-      a3:[ // supplier confirmation reminder
-        A("chasing","Ops notified","r","5h ago","Waterville green fee €15,340 outstanding, chase drafted"),
-        A("anderson","Scheduled","b","Due in 5 days","Adare Manor balance €6,800 nudge queued"),
-        A("thompson","Watching","a","30 days out","Dromoland and caddie pool on track"),
-      ],
-      a4:[ // pre-trip concierge
-        A("chasing","Running","g","On tour soon","Countdown live for 52 travellers"),
-        A("thompson","Scheduled","b","Starts 8 Aug","Begins 14 days before arrival"),
-        A("anderson","Scheduled","b","Starts 29 Aug","Queued for the arrival window"),
-      ],
-      a5:[ // post-trip review (currently off)
-        A("chasing","Paused","x","—","Would send 2 days after the tour ends"),
-        A("anderson","Paused","x","—","Queued behind the chasing tour"),
-      ],
-    };
-    return (map[id]||[]).filter(Boolean);
-  }
+  /* automations navigation state: null = gallery, id = in-page detail */
+  let autoOpen=null, autoStepSel=0;
+  window.__autoReset=()=>{ autoOpen=null; autoStepSel=0; };
+
   /* how each rule fires, step by step */
   const autoSteps={
     a1:[["bolt","Trigger","A deposit is recorded against a tour"],["clock","Wait","10 days, so the welcome lands after the thank-you"],["mail","Action","Assistant drafts the itinerary email, sent on your approval"]],
     a2:[["bolt","Trigger","Deposit still unpaid 7 days after the quote goes out"],["mail","Action","A warm reminder is drafted to the lead contact"],["refresh","Repeat","Re-sends every 5 days until paid, or you pause it"]],
     a3:[["bolt","Trigger","A supplier balance is outstanding 30 days before travel"],["bell","Notify","Ops gets a heads-up on the at-risk booking"],["wand","Draft","A chase email to the supplier is prepared"]],
-    a4:[["cal","Day -14","“Two weeks to Ireland.” Weather, packing and a Killarney history note"],["pin","Day -7","Irish driving rules, a Ring of Kerry primer and dinner picks"],["mail","Day -2","Tee times, transfers and the rooming list confirmed"],["flag","Day +2","A thank-you and a review request once the tour ends"]],
+    a4:[["cal","Day -14","Two weeks to Ireland. Weather, packing and a Killarney history note"],["pin","Day -7","Irish driving rules, a Ring of Kerry primer and dinner picks"],["mail","Day -2","Tee times, transfers and the rooming list confirmed"],["flag","Day +2","A thank-you and a review request once the tour ends"]],
     a5:[["flag","Trigger","Tour end + 2 days"],["mail","Action","A review request goes to the lead traveller"],["coins","Follow-up","Replies route back to the owner for a reply"]],
   };
+  /* header icon per rule, for visual variety */
+  const autoIcon={ a1:"mail", a2:"coins", a3:"building", a4:"plane", a5:"flag" };
+  /* connector labels between steps (length = steps - 1) */
+  const autoConn={ a1:["10 days",""], a2:["","re-sends"], a3:["",""], a4:["","",""], a5:["",""] };
+  /* the step that produces a draft, and the artifact it prepares */
+  const actionStepFor=id=>{ const s=autoSteps[id]||[]; const i=s.findIndex(x=>x[0]==="mail"||x[0]==="wand"); return i<0?Math.max(0,s.length-1):i; };
+  const autoArtifacts={
+    a1:{to:"client",subject:"Your Ireland itinerary is ready",body:"Hi {name}, your day-by-day is ready. Ballybunion, Lahinch and Royal County Down, with transfers and tee times confirmed. Have a look and I will send the moment you are happy."},
+    a2:{to:"client",subject:"A quick note on your deposit",body:"Hi {name}, a gentle reminder that the deposit holds your tee times and rooms. Here is the secure link whenever you are ready, and shout if anything needs changing."},
+    a3:{to:"ops",subject:"Supplier balance outstanding 30 days out",body:"Heads up, Waterville green fees are still outstanding with travel approaching. A chase to the supplier is drafted and ready for your ok."},
+    a4:{to:"client",subject:"Two weeks to Ireland",body:"Hi {name}, two weeks to go. Here is the weather, what to pack and a short Killarney primer. Tee times and the rooming list follow next week."},
+    a5:{to:"client",subject:"How was the trip?",body:"Hi {name}, hope the golf was kind. If you have two minutes, a short review helps us no end, and tell me anything we could sharpen for next time."},
+  };
+  /* per-automation client interaction — derived from the real book of business.
+     tone g/b/a/r/x maps to a pill + avatar colour; step = which node they sit under. */
+  function autoAudience(id){
+    const A=(cid,status,tone,when,detail,step)=>{ const c=G.client(cid); return c?{c,status,tone,when,detail,step}:null; };
+    const map={
+      a1:[
+        A("anderson","Sent","g","3d ago","Itinerary delivered, opened twice",2),
+        A("chasing","Sent","g","Jan","Full itinerary live in the client portal",2),
+        A("thompson","Sent","g","3w ago","Itinerary v1 sent, awaiting flight details",2),
+        A("murphy","Holding","a","—","Starts once the deposit lands",0),
+        A("walsh","Holding","a","—","No deposit due yet",0),
+      ],
+      a2:[
+        A("murphy","Scheduled","b","Sends tomorrow","Day 7 reminder drafted for Daniel Murphy",1),
+        A("walsh","Scheduled","b","Queued 3h ago","Chase waits until the quote is accepted",0),
+        A("anderson","Settled","x","—","Deposit already paid",2),
+        A("thompson","Settled","x","—","Deposit paid",2),
+        A("chasing","Settled","x","—","Paid in full",2),
+      ],
+      a3:[
+        A("chasing","Ops notified","r","5h ago","Waterville green fee €15,340 outstanding, chase drafted",2),
+        A("anderson","Scheduled","b","Due in 5 days","Adare Manor balance €6,800 nudge queued",0),
+        A("thompson","Watching","a","30 days out","Dromoland and caddie pool on track",0),
+      ],
+      a4:[
+        A("chasing","Running","g","On tour soon","Countdown live for 52 travellers",0),
+        A("thompson","Scheduled","b","Starts 8 Aug","Begins 14 days before arrival",0),
+        A("anderson","Scheduled","b","Starts 29 Aug","Queued for the arrival window",0),
+      ],
+      a5:[
+        A("chasing","Paused","x","—","Would send 2 days after the tour ends",1),
+        A("anderson","Paused","x","—","Queued behind the chasing tour",1),
+      ],
+    };
+    return (map[id]||[]).filter(Boolean);
+  }
   const toneClass={g:"green",a:"amber",r:"red",b:"flat",x:"flat"};
   const toneIcon ={g:"check",b:"clock",a:"clock",r:"alert",x:"check"};
-  function audienceRow(e){
-    const c=e.c, owner=G.member(c.owner);
-    return `<button class="aud-row clickable" data-tour="${c.id}">
-      <span class="ava">${initials(c.name)}</span>
-      <span class="aud-m"><b>${c.name}</b><span>${stageLabel[c.stage]||c.stage}${owner?` · ${owner.name.split(" ")[0]}`:""} · ${e.detail}</span></span>
-      <span class="aud-r"><span class="pill ${toneClass[e.tone]} ${e.tone==="b"?"":""}">${icon(toneIcon[e.tone],11)} ${e.status}</span>${e.when!=="—"?`<span class="aud-when">${e.when}</span>`:""}</span>
-    </button>`;
-  }
-  function autoSummary(id){
-    const aud=autoAudience(id);
-    const n=t=>aud.filter(x=>x.tone===t).length;
-    const parts=[];
-    if(n("g")) parts.push(`<i class="g">${n("g")} sent</i>`);
-    if(n("b")) parts.push(`<i class="b">${n("b")} scheduled</i>`);
-    if(n("a")) parts.push(`<i class="a">${n("a")} waiting</i>`);
-    if(n("r")) parts.push(`<i class="r">${n("r")} flagged</i>`);
-    if(n("x")) parts.push(`<i>${n("x")} idle</i>`);
-    return parts.join("");
-  }
-  function automationDetail(id){
-    const a=G.automations.find(x=>x.id===id); if(!a) return "";
-    const aud=autoAudience(id);
-    const steps=autoSteps[id]||[];
-    const live=aud.filter(x=>x.tone==="g"||x.tone==="b").length;
-    return `<div class="gd-pad">
-      <div class="gd-crumb">${icon("bolt",12)} Automations ${icon("chevron",11)} ${a.name}</div>
-      <div class="auto-hero">
-        <span class="ai-ic">${icon("bolt",20)}</span>
-        <div style="flex:1;min-width:0">
-          <h3>${a.name}</h3>
-          <div class="trig">${a.trigger}<span class="arr">${icon("chevron",13)}</span>${a.action}</div>
-        </div>
+  const toneWord ={g:"sent",b:"queued",a:"waiting",r:"flagged",x:"idle"};
+
+  /* ---- gallery ---- */
+  function automationCard(a){
+    const aud=autoAudience(a.id), steps=autoSteps[a.id]||[], act=actionStepFor(a.id);
+    const flagged=aud.some(e=>e.tone==="r");
+    const mf=steps.slice(0,4).map((s,i)=>`<span class="mf ${i===act?"":"dim"}">${icon(s[0],14)}</span>`).join(`<span class="mfa">${icon("chevron",12)}</span>`);
+    const n=t=>aud.filter(e=>e.tone===t).length;
+    const sum=[];
+    if(n("g"))sum.push(`<i class="g">${n("g")} sent</i>`);
+    if(n("b"))sum.push(`<i class="b">${n("b")} scheduled</i>`);
+    if(n("a"))sum.push(`<i class="a">${n("a")} waiting</i>`);
+    if(n("r"))sum.push(`<i class="r">${n("r")} flagged</i>`);
+    if(!sum.length && n("x"))sum.push(`<i>${n("x")} idle</i>`);
+    const active=aud.filter(e=>e.tone!=="x");
+    const avs=active.slice(0,3).map(e=>`<span class="fava ${e.tone}">${initials(e.c.name)}</span>`).join("");
+    const extra=active.length>3?`<span class="fava more">+${active.length-3}</span>`:"";
+    return `<button class="acard rise ${a.on?"":"off"}" data-autoview="${a.id}">
+      ${flagged?`<span class="aflag" title="Needs attention"></span>`:""}
+      <div class="acard-h">
+        <span class="ai-ic">${icon(autoIcon[a.id]||"bolt",18)}</span>
+        <div class="am"><b>${a.name}</b><span>${a.trigger}</span></div>
         <span class="gtog ${a.on?"on":""}" data-auto="${a.id}" role="switch" aria-checked="${a.on}"></span>
       </div>
-      <div class="auto-stats">
-        <div class="auto-stat"><b>${a.runs}</b><span>RUNS ALL-TIME</span></div>
-        <div class="auto-stat"><b>${live}</b><span>${a.on?"LIVE ON TOURS":"WOULD QUEUE"}</span></div>
-        <div class="auto-stat"><b>${a.on?"On":"Off"}</b><span>STATUS</span></div>
+      <div class="miniflow">${mf}</div>
+      <div class="acard-sum">${sum.join("")}</div>
+      <div class="acard-f">
+        <span class="avstack">${avs||`<span class="acard-runs">No clients yet</span>`}${extra}</span>
+        <span class="acard-spark"><svg viewBox="0 0 62 24" preserveAspectRatio="none"><polyline points="${sparkPath(sparkSeries(a.id,1))}" fill="none" stroke="${a.on?"var(--accent)":"var(--ink-3)"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="acard-runs">${a.runs} runs</span></span>
       </div>
-      <div class="gd-sec"><h4>How it runs</h4>
-        <div class="seq">${steps.map(s=>`<div class="seqstep"><span class="sq-ic">${icon(s[0],16)}</span><div class="sqm"><b>${s[1]}</b><span>${s[2]}</span></div></div>`).join("")}</div>
-      </div>
-      <div class="gd-sec"><h4>Across your clients</h4>
-        ${aud.length?aud.map(audienceRow).join(""):`<div class="muted" style="font-size:13px">No clients match this trigger yet.</div>`}
-      </div>
+    </button>`;
+  }
+  function automationGallery(){
+    const list=[...G.automations].sort((a,b)=>{
+      const fa=autoAudience(a.id).some(e=>e.tone==="r"), fb=autoAudience(b.id).some(e=>e.tone==="r");
+      if(fa!==fb) return fa?-1:1;
+      return (b.on?1:0)-(a.on?1:0);
+    });
+    return `<div class="stack">
+      <div class="auto-grid">${list.map(automationCard).join("")}</div>
     </div>`;
   }
 
-  PAGES["automations"]=function(){
-    const rows=G.automations.map(a=>`<div class="autorow clickable" data-autoview="${a.id}" role="button">
-      <span class="ai-ic">${icon("bolt",18)}</span>
-      <div class="am"><b>${a.name}</b><div class="trig">${a.trigger}<span class="arr">${icon("chevron",13)}</span>${a.action}</div><div class="sum">${autoSummary(a.id)}</div></div>
-      <span class="muted" style="font-size:12px;white-space:nowrap">${a.runs} runs</span>
-      <span class="gtog ${a.on?"on":""}" data-auto="${a.id}" role="switch" aria-checked="${a.on}"></span>
-      <span class="seemore">${icon("chevron",16)}</span>
-    </div>`).join("");
-    return `<div class="stack">
-      <div class="scaffold-note rise"><span class="badge">${icon("bolt",18)}</span><span>Automations run the quiet work between bookings. The assistant drafts every message; nothing sends without a rule being on. Open any rule to see which clients it is touching.</span></div>
-      <section class="card cardlist lift rise">${rows}</section>
+  /* ---- flow canvas: clients sit under the step they are parked at ---- */
+  function flowCanvas(id,on){
+    const steps=autoSteps[id]||[], aud=autoAudience(id), conns=autoConn[id]||[];
+    const nodes=steps.map((s,i)=>{
+      const here=aud.filter(e=>e.step===i && e.tone!=="x");
+      const avs=here.slice(0,4).map(e=>`<span class="fava ${e.tone}">${initials(e.c.name)}</span>`).join("");
+      const extra=here.length>4?`<span class="fava more">+${here.length-4}</span>`:"";
+      const lab=here.length?`<div class="lab">${here.length} ${toneWord[here[0].tone]||""}</div>`:"";
+      return `<button class="fnode ${i===autoStepSel?"sel":""}" data-autostep="${i}">
+        <div class="fnode-card"><span class="sq">${icon(s[0],16)}</span><span class="fnm"><b>${s[1]}</b><span class="fsub">${s[2]}</span></span></div>
+        <div class="fnode-av">${here.length?`<div class="row">${avs}${extra}</div>${lab}`:""}</div>
+      </button>`;
+    });
+    let out="";
+    nodes.forEach((nd,i)=>{ out+=nd; if(i<nodes.length-1){ const lb=conns[i]?`<span class="clab">${conns[i]}</span>`:""; out+=`<div class="fconn"><span class="ln"></span>${lb}<span class="dot"></span></div>`; } });
+    return `<div class="flow ${on?"on":"off"}">${out}</div>`;
+  }
+
+  /* ---- step detail panel (swapped in place when a node is clicked) ---- */
+  function stepPanelInner(id,sel){
+    const steps=autoSteps[id]||[], st=steps[sel]||steps[0], aud=autoAudience(id);
+    const here=aud.filter(e=>e.step===sel && e.tone!=="x");
+    const idle=aud.filter(e=>e.tone==="x");
+    let html=`<div class="steppanel-h"><span class="sq">${icon(st[0],16)}</span><div><b>${st[1]}</b><span class="sd">${st[2]}</span></div></div>`;
+    if(actionStepFor(id)===sel){
+      const art=autoArtifacts[id]||{subject:"Draft ready",body:"",to:"client"};
+      const recip=(here[0]&&here[0].c)||(aud[0]&&aud[0].c);
+      const toLine=art.to==="ops"?"Cormac Devlin · Ops":(recip?`${recip.contact?recip.contact.name:recip.name} · ${recip.name}`:"the lead contact");
+      const first=art.to==="ops"?"team":(recip&&recip.contact?recip.contact.name.split(" ")[0]:"there");
+      html+=`<div class="artifact">
+        <div class="artifact-h"><span class="sq">${icon("mail",14)}</span><div class="am"><b>${art.subject}</b><span>To ${toLine}</span></div><span class="artifact-tag">Drafted · awaiting you</span></div>
+        <div class="artifact-body">${(art.body||"").replace("{name}",first)}</div>
+        <div class="artifact-act"><button class="ap" data-toast="Sent to ${toLine.split(" · ")[0]}. The assistant logged it on the tour.">${icon("send",14)} Approve &amp; send</button><button class="ae" data-toast="Opening the draft to edit.">${icon("pencil",13)} Edit draft</button></div>
+      </div>`;
+    }
+    if(here.length){
+      html+=`<div class="step-clients">${here.map(e=>`<button class="scli" data-client="${e.c.id}">
+        <span class="fava ${e.tone}">${initials(e.c.name)}</span>
+        <span class="scm"><b>${e.c.name}</b><span>${e.detail}</span></span>
+        <span class="scr"><span class="pill ${toneClass[e.tone]}">${icon(toneIcon[e.tone],11)} ${e.status}</span>${e.when!=="—"?`<span class="scw">${e.when}</span>`:""}</span>
+      </button>`).join("")}</div>`;
+    } else {
+      html+=`<div class="step-empty">No clients are parked at this step right now.</div>`;
+    }
+    if(idle.length){
+      html+=`<div class="idle-strip"><span class="il">Settled / idle</span>${idle.map(e=>`<span class="idle-chip"><span class="fava x" style="width:18px;height:18px;font-size:8px;border:0">${initials(e.c.name)}</span>${e.c.name}</span>`).join("")}</div>`;
+    }
+    return html;
+  }
+
+  /* ---- in-page detail ---- */
+  function automationPage(id){
+    const a=G.automations.find(x=>x.id===id); if(!a) return automationGallery();
+    if(autoStepSel>=(autoSteps[id]||[]).length) autoStepSel=actionStepFor(id);
+    const aud=autoAudience(id);
+    const live=aud.filter(e=>e.tone==="g"||e.tone==="b").length;
+    return `<div class="auto-detail">
+      <div class="auto-back">
+        <button class="crumb-back" data-autoback>${icon("chevleft",15)} Back</button>
+        <div class="crumb-trail">${icon("bolt",12)} Automations ${icon("chevron",11)} <b>${a.name}</b></div>
+        <div class="auto-spacer"></div>
+        <span class="gtog ${a.on?"on":""}" data-auto="${a.id}" role="switch" aria-checked="${a.on}"></span>
+      </div>
+      <section class="card lift rise">
+        <div class="auto-hero">
+          <span class="ai-ic">${icon(autoIcon[id]||"bolt",20)}</span>
+          <div style="flex:1;min-width:0"><h3>${a.name}</h3><div class="trig">${a.trigger}<span class="arr">${icon("chevron",13)}</span>${a.action}</div></div>
+        </div>
+        <div class="auto-stats">
+          <div class="auto-stat"><b>${a.runs}</b><span>RUNS ALL-TIME</span></div>
+          <div class="auto-stat"><b>${live}</b><span>${a.on?"LIVE ON TOURS":"WOULD QUEUE"}</span></div>
+          <div class="auto-stat"><b>${a.on?"On":"Off"}</b><span>STATUS</span></div>
+        </div>
+        <div class="card-h" style="margin:20px 0 0"><div><div class="eyebrow">How it runs</div></div><span class="muted" style="font-size:11.5px;display:inline-flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:99px;background:var(--accent)"></span>a dot travels the line while it is on</span></div>
+        ${flowCanvas(id,a.on)}
+        <div class="steppanel" id="autoStepPanel">${stepPanelInner(id,autoStepSel)}</div>
+      </section>
     </div>`;
-  };
+  }
+
+  PAGES["automations"]=function(){ return autoOpen ? automationPage(autoOpen) : automationGallery(); };
 
   /* =============================================================== SETTINGS == */
   PAGES["settings"]=function(){
@@ -1587,11 +1802,14 @@
     drawer.classList.toggle("wide", !!wide);
     drawer.innerHTML=html; dback.classList.add("open");
     drawer.scrollTop=0;
-    drawer.querySelectorAll("[data-toast]").forEach(b=>b.addEventListener("click",()=>showToast(b.dataset.toast)));
   }
   function closeDrawer(){ dback.classList.remove("open"); }
   dback.addEventListener("click",e=>{ if(e.target===dback) closeDrawer(); });
-  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&dback.classList.contains("open")){ e.preventDefault(); closeDrawer(); } });
+  document.addEventListener("keydown",e=>{
+    if(e.key!=="Escape") return;
+    if(dback.classList.contains("open")){ e.preventDefault(); closeDrawer(); return; }
+    if(autoOpen && currentPage==="automations"){ e.preventDefault(); autoOpen=null; renderMain(); window.scrollTo({top:0}); }
+  });
 
   /* ---- portal phone (relocated traveller view), per tour ---- */
   const portalCountdown={ chasing:9, thompson:59, anderson:80, murphy:-1, delaney:300 };
@@ -1956,25 +2174,24 @@
   document.addEventListener("click",e=>{
     const notifClear=e.target.closest("[data-notif-clear]"); if(notifClear){ showToast("All notifications marked read"); notifPanel.classList.remove("open"); return; }
     const close=e.target.closest("[data-close]"); if(close){ closeDrawer(); return; }
-    // ops
-    const tab=e.target.closest("[data-ops]"); if(tab){ opsTab=tab.dataset.ops; propOpen=null; renderMain(); return; }
+    // automation step selection (in-place panel swap, keeps the flow animation running)
+    const ast=e.target.closest("[data-autostep]"); if(ast){ autoStepSel=+ast.dataset.autostep; if(autoOpen){ const p=document.getElementById("autoStepPanel"); if(p) p.innerHTML=stepPanelInner(autoOpen,autoStepSel); document.querySelectorAll(".fnode").forEach(fn=>fn.classList.toggle("sel",+fn.dataset.autostep===autoStepSel)); } return; }
+    // ops: proposal studio open / back
     const back=e.target.closest("[data-ops-back]"); if(back){ propOpen=null; renderMain(); return; }
     const prop=e.target.closest("[data-prop]"); if(prop){ propOpen=prop.dataset.prop; renderMain(); window.scrollTo({top:0}); return; }
-    // suppliers tab + detail
-    const st=e.target.closest("[data-sup]"); if(st){ supTab=st.dataset.sup; renderMain(); return; }
+    // supplier detail
     const sup=e.target.closest("[data-supplier]"); if(sup){ openDrawer(supplierDetail(sup.dataset.supplier)); return; }
-    // clients view + detail
-    const cv=e.target.closest("[data-cv]"); if(cv){ clientsView=cv.dataset.cv; renderMain(); return; }
     // insights filters
     const isn=e.target.closest("[data-ins-season]"); if(isn){ insSeason=isn.dataset.insSeason; renderMain(); return; }
     const irg=e.target.closest("[data-ins-region]"); if(irg){ insRegion=irg.dataset.insRegion; renderMain(); return; }
-    // calendar
-    const cvw=e.target.closest("[data-cal-view]"); if(cvw){ calView=cvw.dataset.calView; renderMain(); return; }
+    // calendar month nav
     const cnav=e.target.closest("[data-cal-nav]"); if(cnav){ calMonth=Math.max(0,Math.min(11,calMonth+ +cnav.dataset.calNav)); renderMain(); return; }
     // automations toggle
-    const at=e.target.closest("[data-auto]"); if(at){ e.stopPropagation(); const a=G.automations.find(x=>x.id===at.dataset.auto); if(a){ a.on=!a.on; showToast(`${a.name} ${a.on?"on":"off"}`); if(dback.classList.contains("open")) openDrawer(automationDetail(a.id)); renderMain(); } return; }
-    // automation detail
-    const av=e.target.closest("[data-autoview]"); if(av){ openDrawer(automationDetail(av.dataset.autoview)); return; }
+    const at=e.target.closest("[data-auto]"); if(at){ e.stopPropagation(); const a=G.automations.find(x=>x.id===at.dataset.auto); if(a){ a.on=!a.on; showToast(`${a.name} ${a.on?"on":"off"}`); renderMain(); } return; }
+    // automation: open in-page detail
+    const av=e.target.closest("[data-autoview]"); if(av){ autoOpen=av.dataset.autoview; autoStepSel=actionStepFor(autoOpen); renderMain(); window.scrollTo({top:0}); return; }
+    // automation: back to gallery
+    const aback=e.target.closest("[data-autoback]"); if(aback){ autoOpen=null; renderMain(); window.scrollTo({top:0}); return; }
     // tour detail
     const ttab=e.target.closest("[data-ttab]"); if(ttab){ tourTab=ttab.dataset.ttab; openDrawer(tourDetail(), true); return; }
     // scope (mine / team)
@@ -1990,6 +2207,7 @@
     const nd=e.target.closest("[data-nudge]"); if(nd){ openDrawer(logisticsDrawer(nd.dataset.nudge,true)); return; }
     const lg=e.target.closest("[data-log]"); if(lg){ openDrawer(logisticsDrawer(lg.dataset.log)); return; }
     const chip=e.target.closest("[data-chip]"); if(chip){ const c=CHIPS.find(x=>x.id===chip.dataset.chip); if(c) chipRun(c); return; }
+    const tst=e.target.closest("[data-toast]"); if(tst){ showToast(tst.dataset.toast); return; }
   });
 
   /* save inline client edits (contenteditable -> object) */
@@ -2028,11 +2246,10 @@
     const col=e.target.closest(".kcol"); if(!col||!dragId)return; e.preventDefault();
     const c=G.client(dragId); const stage=col.dataset.stage;
     if(c && c.stage!==stage){
-      const from=stageLabel[c.stage]; c.stage=stage;
-      G.activity.unshift({ who:currentUser, client:c.id, text:`Moved from ${from} to ${stageLabel[stage]}`, time:"just now", kind:"human" });
+      G.actions.setStage(c.id, stage, { by:currentUser });   // routes through store: finance, activity, bus
       renderNotifPanel(); showToast(`${c.name} moved to ${stageLabel[stage]}`);
     }
-    dragId=null; renderMain();
+    dragId=null;
   });
 
   /* ========================================================= COMMAND PALETTE */
@@ -2040,12 +2257,12 @@
   G.clients.forEach(c=>{
     SHORTCUTS.push({ label:`Go to ${c.name}`, hint:c.stage==="pipeline"?"2027":stageLabel[c.stage], run:()=>{ if(c.stage==="enquiry"||c.stage==="pipeline"||c.stage==="proposal") openDrawer(clientDetail(c.id)); else openTour(c.id); } });
   });
-  G.proposals.forEach(p=>{ SHORTCUTS.push({ label:`Proposal · ${p.title}`, hint:"Studio", run:()=>{ opsTab="proposals"; propOpen=p.id; setPage("operations"); } }); });
+  G.proposals.forEach(p=>{ SHORTCUTS.push({ label:`Proposal · ${p.title}`, hint:"Studio", run:()=>{ propOpen=p.id; setPage("ops-proposals"); } }); });
   [...G.courses,...G.hotels,...G.transport,...G.caddies,...G.restaurants].forEach(s=>{
     SHORTCUTS.push({ label:`Supplier · ${s.name}`, hint:"Suppliers", run:()=>openDrawer(supplierDetail(s.id)) });
   });
   SHORTCUTS.push(
-    { label:"New proposal", hint:"Create", run:()=>{ opsTab="proposals"; propOpen=null; setPage("operations"); } },
+    { label:"New proposal", hint:"Create", run:()=>{ propOpen=null; setPage("ops-proposals"); } },
     { label:"Mark Waterville paid", hint:"Finance", run:()=>showToast("Waterville green fee marked paid. Remittance queued in QuickBooks.") },
   );
 
@@ -2054,11 +2271,11 @@
     { id:"murphy", icon:"wand", label:"Build a proposal for the Murphy group",
       prompt:"Build a proposal for the Murphy group, 8 golfers, Ballybunion and Lahinch in May.",
       reply:"On it. I pulled the Murphy enquiry: 8 golfers, Ballybunion and Lahinch, 4–11 May. Green fees and a Dromoland stay are in. Opening the proposal studio with the spec filled and pricing computed.",
-      run(){ opsTab="proposals"; propOpen="p-murphy"; setPage("operations"); } },
+      run(){ propOpen="p-murphy"; setPage("ops-proposals"); } },
     { id:"chasing", icon:"alert", label:"What's outstanding on the Chasing Scratch trip?",
       prompt:"What's outstanding on the Chasing Scratch trip?",
       reply:"One red flag: Waterville green fee of €15,340 is unpaid, and the group travels in 9 days. Everything else is confirmed. Opening the tour.",
-      run(){ opsTab="board"; setPage("operations"); setTimeout(()=>openTour("chasing","suppliers"),360); } },
+      run(){ setPage("ops-board"); setTimeout(()=>openTour("chasing","suppliers"),360); } },
     { id:"deposit", icon:"coins", label:"Who owes a deposit?",
       prompt:"Who owes a deposit?",
       reply:"The Murphy Group deposit of €9,700 is due on approval. Chasing Scratch has a final balance of €135,200 due 15 Jun. Opening Finance.",
@@ -2070,7 +2287,7 @@
     { id:"thompson", icon:"plane", label:"Chase the Thompson group for flight details",
       prompt:"Chase the Thompson group for their flight details.",
       reply:"Thompson is 7 of 12 submitted. I drafted a nudge to the 5 outstanding travellers asking for flights and rooming by Friday. Opening Logistics.",
-      run(){ opsTab="logistics"; setPage("operations"); setTimeout(()=>openDrawer(logisticsDrawer("thompson",true)),360); } },
+      run(){ setPage("ops-logistics"); setTimeout(()=>openDrawer(logisticsDrawer("thompson",true)),360); } },
     { id:"attention", icon:"spark", label:"What needs my attention today?",
       prompt:"What needs my attention today?",
       reply:"Three things today:\n\n1. Waterville green fee €15,340 is unpaid for Chasing Scratch, who travel in 9 days.\n2. Adare Manor supplier invoice €6,800 is due in 5 days.\n3. The Walsh Family enquiry came in 1 day ago and has no proposal yet.\n\nThe Anderson deposit just landed, so nothing needed there.",
@@ -2095,8 +2312,118 @@
   const _noteCard=noteCard;
   noteCard=function(n){ let h=_noteCard(n); if(n.alert) h=h.replace('class="note"','class="note alert"'); return h; };
 
+  /* ===================================================== NEW ENQUIRY (sheet) */
+  const nqCss=document.createElement("style");
+  nqCss.textContent=`
+  .nq-back{position:fixed;inset:0;z-index:108;display:none;align-items:flex-start;justify-content:center;padding:6vh 18px 18px;
+    background:rgba(20,19,15,.28);-webkit-backdrop-filter:blur(8px) saturate(120%);backdrop-filter:blur(8px) saturate(120%)}
+  [data-theme="dark"] .nq-back{background:rgba(0,0,0,.5)}
+  .nq-back.open{display:flex}
+  .nq-sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--surface);border:1px solid var(--hairline-2);border-radius:22px;box-shadow:0 30px 80px -28px rgba(20,19,15,.55);
+    transform:translateY(14px) scale(.98);opacity:0;transition:transform .34s var(--ease),opacity .26s var(--ease)}
+  .nq-back.open .nq-sheet{transform:none;opacity:1}
+  @media (prefers-reduced-motion:reduce){ .nq-sheet{transition:none} }
+  .nq-head{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--hairline)}
+  .nq-head .gm{flex:1;min-width:0}
+  .nq-head h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .nq-head p{margin:5px 0 0;font-size:13px;color:var(--ink-3)}
+  .nq-body{padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .nq-fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .nq-fld.full{grid-column:1 / -1}
+  .nq-fld label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+  .nq-fld label .req{color:var(--g-red)}
+  .nq-fld input,.nq-fld select{width:100%;font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--hairline);border-radius:10px;padding:10px 12px;transition:border-color var(--dur) var(--ease)}
+  .nq-fld input:focus,.nq-fld select:focus{outline:none;border-color:var(--accent)}
+  .nq-fld input.err{border-color:var(--g-red)}
+  .nq-foot{display:flex;gap:10px;justify-content:flex-end;padding:14px 24px 20px;border-top:1px solid var(--hairline);position:sticky;bottom:0;background:var(--surface)}
+  `;
+  document.head.appendChild(nqCss);
+
+  const REGION_OPTS=["South West","North West","East","West","South East"];
+  const nqBack=document.createElement("div");
+  nqBack.className="nq-back"; nqBack.id="nqBack";
+  function nqForm(){
+    const owners=G.team.map(m=>`<option value="${m.id}" ${m.id===currentUser?"selected":""}>${m.name}</option>`).join("");
+    const stages=["enquiry","proposal","deposit","confirmed"].map(s=>`<option value="${s}">${stageLabel[s]}</option>`).join("");
+    const regions=REGION_OPTS.map(r=>`<option value="${r}">${r}</option>`).join("");
+    return `<div class="nq-sheet" role="dialog" aria-modal="true" aria-label="New enquiry">
+      <div class="nq-head">
+        <span class="ava" style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);border-color:transparent">${icon("userplus",20)}</span>
+        <div class="gm"><h3>New enquiry</h3><p>Log a fresh enquiry. It lands on the board and in the pipeline.</p></div>
+        <button class="ghost" data-nq-close="1">${icon("x",15)}</button>
+      </div>
+      <div class="nq-body">
+        <div class="nq-fld full"><label>Client / group name <span class="req">*</span></label><input id="nqName" placeholder="e.g. The Donnelly Society" autocomplete="off"/></div>
+        <div class="nq-fld"><label>Contact name</label><input id="nqContact" placeholder="Full name" autocomplete="off"/></div>
+        <div class="nq-fld"><label>Contact email</label><input id="nqEmail" placeholder="name@email.com" autocomplete="off"/></div>
+        <div class="nq-fld"><label>Golfers</label><input id="nqGolfers" type="number" min="1" value="8"/></div>
+        <div class="nq-fld"><label>Non-golfers</label><input id="nqNon" type="number" min="0" value="0"/></div>
+        <div class="nq-fld"><label>Region</label><select id="nqRegion">${regions}</select></div>
+        <div class="nq-fld"><label>Stage</label><select id="nqStage">${stages}</select></div>
+        <div class="nq-fld"><label>Owner</label><select id="nqOwner">${owners}</select></div>
+        <div class="nq-fld"><label>Lead source</label><select id="nqLead">
+          <option>Inbound · website form</option><option>Referral · existing client</option><option>Returning client</option>
+          <option>Inbound · Instagram</option><option>Trade show · PGA Show</option><option>Inbound · Google</option></select></div>
+        <div class="nq-fld"><label>Target dates</label><input id="nqDates" placeholder="e.g. Sep 2026 (flexible)" value="Sep 2026 (flexible)"/></div>
+        <div class="nq-fld"><label>Est. golfer rate (€)</label><input id="nqRate" type="number" min="0" step="50" value="4800"/></div>
+        <div class="nq-fld full"><label>Preferences / notes</label><input id="nqPrefs" placeholder="Courses, rooming, anything they mentioned" autocomplete="off"/></div>
+      </div>
+      <div class="nq-foot">
+        <button class="ghost" data-nq-close="1">Cancel</button>
+        <button class="gprimary" data-nq-save="1">${icon("check",15)} Add enquiry</button>
+      </div>
+    </div>`;
+  }
+  function openNewEnquiry(){ nqBack.innerHTML=nqForm(); nqBack.classList.add("open"); document.body.style.overflow="hidden"; setTimeout(()=>{ const n=document.getElementById("nqName"); if(n) n.focus(); },40); }
+  function closeNewEnquiry(){ nqBack.classList.remove("open"); document.body.style.overflow=""; }
+  function saveNewEnquiry(){
+    const val=id=>{ const el=document.getElementById(id); return el?el.value.trim():""; };
+    const num=id=>{ const v=parseInt(val(id),10); return isNaN(v)?0:v; };
+    const name=val("nqName");
+    if(!name){ const n=document.getElementById("nqName"); if(n){ n.classList.add("err"); n.focus(); } showToast("Add a client name"); return; }
+    const golfers=Math.max(1,num("nqGolfers")), nonG=num("nqNon");
+    const rate=num("nqRate")||4800, stage=val("nqStage")||"enquiry", owner=val("nqOwner")||currentUser, region=val("nqRegion")||"South West";
+    const lead=val("nqLead")||"Inbound · website form";
+    const total=golfers*rate+nonG*(nonG?2100:0);
+    const id="enq-"+(G.clients.length+1)+"-"+Math.round(rate);
+    const c={
+      id, name, stage, golfers, nonGolfers:nonG, country:"USA", region,
+      courses:[], dates:val("nqDates")||"Flexible", nights:7, daysSince:0,
+      golferRate:rate, nonGolferRate:nonG?2100:0, owner,
+      contact:{ name:val("nqContact")||"New contact", email:val("nqEmail")||"hello@example.com", phone:"+1 (000) 555 0000" },
+      lead, pastSpend:0, returning:/returning/i.test(lead),
+      preferences:val("nqPrefs")||"No preferences noted yet.",
+      history:[ "Enquiry logged · just now" ],
+      checklist:[{label:"Tee times",tone:"grey",note:"Not started"},{label:"Hotels",tone:"grey",note:"Not started"},{label:"Coaches",tone:"grey",note:"Not started"},{label:"Caddies",tone:"grey",note:"Not started"}],
+      payments:{ depositDue: stage==="enquiry"?0:Math.round(total*0.25/100)*100, depositPaid:0, balance: stage==="enquiry"?0:total, supplierDue:0 },
+      generated:true,
+    };
+    G.clients.unshift(c);
+    if(G.logActivity) G.logActivity({ who:currentUser, client:id, text:`Logged new enquiry · ${name}`, kind:"human" });
+    else G.activity.unshift({ who:currentUser, client:id, text:`Logged new enquiry · ${name}`, time:"just now", kind:"human" });
+    if(typeof renderNotifPanel==="function") renderNotifPanel();
+    closeNewEnquiry();
+    if(typeof renderMain==="function") renderMain();
+    showToast(`${name} added to the pipeline`);
+    setTimeout(()=>openClient(id),260);
+  }
+  document.body.appendChild(nqBack);
+  nqBack.addEventListener("click",e=>{ if(e.target===nqBack) closeNewEnquiry(); });
+  nqBack.addEventListener("click",e=>{
+    if(e.target.closest("[data-nq-close]")) return closeNewEnquiry();
+    if(e.target.closest("[data-nq-save]")) return saveNewEnquiry();
+  });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&nqBack.classList.contains("open")) closeNewEnquiry(); });
+  document.addEventListener("click",e=>{ if(e.target.closest("[data-newenq]")){ openNewEnquiry(); } });
+
   /* ---------------------------------------------------------------- reboot -- */
   (function initUser(){ const m=me(); brand.owner=m.name; brand.ownerSub=m.role; })();
+
+  /* connected store: any mutation re-renders the active view + notification panel together */
+  if(G.bus){
+    G.bus.on("change", ()=>{ if(typeof renderMain==="function") renderMain(); if(typeof renderNotifPanel==="function") renderNotifPanel(); });
+  }
+
   renderSidebar();
   setPage("overview");
 })();
